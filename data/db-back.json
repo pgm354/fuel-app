@@ -1,0 +1,194 @@
+{
+  "persona": [
+    {
+      "id": 1,
+      "dni": "12345678A",
+      "nombre": "Roberto Carlos"
+    },
+    {
+      "id": 2,
+      "dni": "98765432B",
+      "nombre": "Lucas Vázquez"
+    },
+    {
+      "id": 3,
+      "dni": "00000000P",
+      "nombre": "Daniel"
+    }
+  ],
+  "vehiculo": [
+    {
+      "id": 1,
+      "matricula": "1234AAA",
+      "chasis": "000000P",
+      "tipo": "BU",
+      "km": 17000
+    },
+    {
+      "id": 2,
+      "matricula": "0000KKK",
+      "chasis": "888888M",
+      "tipo": "GR",
+      "km": 2000
+    },
+    {
+      "id": 3,
+      "matricula": "2222AAA",
+      "chasis": "",
+      "tipo": "TU",
+      "km": 120000
+    }
+  ],
+  "combustible": [
+    {
+      "id": 1,
+      "idP": 1,
+      "idV": 1,
+      "idContador": 1,
+      "cantidad": 35,
+      "numTicket": 752981,
+      "fecha": "25/02/2025 11:01",
+      "kmV": 16500,
+      "coste": 54.6,
+      "proveedor": "FuelCorp",
+      "tanque": 1
+    },
+    {
+      "id": 2,
+      "idP": 2,
+      "idV": 2,
+      "idContador": 1,
+      "cantidad": 40,
+      "numTicket": 752982,
+      "fecha": "28/02/2025 10:45",
+      "kmV": 1400,
+      "coste": 62.4,
+      "proveedor": "FuelCorp",
+      "tanque": 1
+    },
+    {
+      "id": 3,
+      "idP": 1,
+      "idV": 1,
+      "idContador": 2,
+      "cantidad": 250,
+      "numTicket": 752983,
+      "fecha": "11/03/2025 13:00",
+      "coste": 387.5,
+      "kmV": 16600,
+      "proveedor": "FuelCorp",
+      "tanque": 2
+    },
+    {
+      "id": 4,
+      "idP": 1,
+      "idV": 1,
+      "idContador": 0,
+      "cantidad": 500,
+      "numTicket": 752984,
+      "fecha": "12/03/2025 13:09",
+      "coste": 775,
+      "kmV": 17000,
+      "proveedor": "FuelCorp",
+      "tanque": 2
+    },
+    {
+      "id": 5,
+      "idP": 2,
+      "idV": 2,
+      "idContador": 0,
+      "cantidad": 50,
+      "numTicket": 752985,
+      "fecha": "13/03/2025 10:52",
+      "coste": 77.5,
+      "kmV": 2000,
+      "proveedor": "FuelCorp",
+      "tanque": 2
+    },
+    {
+      "id": 6,
+      "idP": 3,
+      "idV": 3,
+      "idContador": 0,
+      "cantidad": 40,
+      "numTicket": 752986,
+      "fecha": "13/03/2025 10:56",
+      "coste": 62,
+      "kmV": 120000,
+      "proveedor": "FuelCorp",
+      "tanque": 2
+    }
+  ],
+  "fuel": [
+    {
+      "totalFuel": 590,
+      "id": 1
+    }
+  ],
+  "tanque": [
+    {
+      "id": 1,
+      "cantidad": 600,
+      "fecha": "20/02/2025 17:00",
+      "tanque": 1
+    },
+    {
+      "id": 2,
+      "cantidad": 75,
+      "fecha": "03/03/2025 09:44",
+      "tanque": 1
+    },
+    {
+      "id": 3,
+      "cantidad": 100,
+      "fecha": "10/03/2025 13:16",
+      "tanque": 1
+    },
+    {
+      "id": 4,
+      "cantidad": 2000,
+      "fecha": "11/03/2025 11:06",
+      "tanque": 2
+    }
+  ],
+  "totalTanque": [
+    {
+      "totalTanque": 700,
+      "id": 1
+    },
+    {
+      "totalTanque": 1160,
+      "id": 2
+    }
+  ],
+  "precioTank": [
+    {
+      "precio": 1.55,
+      "id": 1
+    }
+  ],
+  "contador": [
+    {
+      "id": 1,
+      "contador": 90,
+      "fecha": "12/03/2025 12:02",
+      "consumoTotal": 75,
+      "consumoReal": 90,
+      "diferencia": -15
+    },
+    {
+      "id": 2,
+      "contador": 475,
+      "fecha": "12/03/2025 12:39",
+      "consumoTotal": 250,
+      "consumoReal": 385,
+      "diferencia": -135
+    }
+  ],
+  "avisoTanque": [
+    {
+      "avisoTanque": 800,
+      "id": 1
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+<form [formGroup]="vehiculoForm" >
+
+  <mat-form-field>
+    <mat-label >Matricula</mat-label>
+    <input
+    matInput
+    type="text"
+    formControlName = "matricula"
+    placeholder="0000XXX"
+    >
+    <mat-chip *ngIf="matExist" [ngClass]="'chip-primary'" selected>Matrícula existente: {{ matExist }}</mat-chip>
+  </mat-form-field>
+
+  <mat-form-field style="margin-left: 30px" >
+    <mat-label>Chasis</mat-label>
+    <input
+    matInput
+    type="text"
+    formControlName = "chasis"
+    placeholder="000000X"
+    >
+      <mat-chip *ngIf="chasisExist" [ngClass]="'chip-primary'" selected>Chasis existente: {{ chasisExist }}</mat-chip>
+  </mat-form-field>
+
+  <mat-form-field style="margin-left: 30px">
+    <mat-label>Tipo</mat-label>
+      <mat-select formControlName="tipo" >
+        <mat-option *ngFor="let type of typesList" [value]="type">{{type | tipoVehiculo}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="vehiculoForm.get('tipo')?.hasError('required') && vehiculoForm.get('tipo')?.touched">
+        Tipo obligatorio
+      </mat-error>
+  </mat-form-field>
+
+
+  <mat-form-field style="margin-left: 30px" >
+    <mat-label>Km.</mat-label>
+    <input
+    matInput
+    type="number"
+    formControlName = "km"
+    class="km"
+    >
+    <mat-error *ngIf="vehiculoForm.get('km')?.hasError('required') && vehiculoForm.get('km')?.touched">
+      Kms obligatorios
+    </mat-error>
+  </mat-form-field>
+  <mat-error *ngIf="vehiculoForm.hasError('matriculaOChasisRequired') && (vehiculoForm.get('matricula')?.touched || vehiculoForm.get('chasis')?.touched)">
+    Debe ingresar al menos una de las dos opciones: matrícula o chasis.
+  </mat-error>
+</form>
+

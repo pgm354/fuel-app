@@ -1,0 +1,87 @@
+.filtros-container {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  padding: 2px 2px;
+  background-color: #f8f8f8;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.filtro {
+  display: inline-flex;
+  max-width: 125px;
+  margin-right: 10px;
+
+}
+
+.table-container {
+  display: flex;
+  flex-direction: column;
+
+}
+
+.excelbutton-container {
+  display: flex;
+  justify-content: flex-end; /* Para alinear al final a la derecha */
+  margin-top: 10px;
+}
+
+.excelbutton{
+  padding: 5px 10px;
+  border-radius: 5px;
+  background-color: #1fa00e;
+  color: rgb(255, 255, 255);
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+  border: none; /* Elimina el borde predeterminado de Material */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.excelbutton mat-icon {
+  margin-right: 5px;
+}
+
+.excelbutton:hover {
+  background-color: #15c90f;
+}
+
+.excelbutton:active {
+  background-color: #15e715;
+}
+
+/* Boton de filtro */
+/* Basado de Uiverse.io by vinodjangid07 */
+.filter {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 0, 0, 0.192);
+  cursor: pointer;
+  box-shadow: 0px 10px 10px rgba(0, 0, 0, 0.021);
+  transition: all 0.3s;
+}
+
+.filter svg {
+  height: 16px;
+  fill: rgb(77, 77, 77);
+  transition: all 0.3s;
+}
+.filter:hover {
+  box-shadow: 0px 5px 5px rgb(0, 0, 0);
+  background-color: rgb(65, 109, 252);
+}
+.filter:hover svg {
+  fill: white;
+}
+
+
+
+

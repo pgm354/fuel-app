@@ -1,0 +1,147 @@
+.grid {
+  display: grid;
+  width: 45%;
+  margin: 0 auto; /* Centra el formulario */
+}
+
+.tabla{
+  width: 80%;
+  margin: 0 auto;
+  background: radial-gradient(125% 125% at 50% 10%, #ccf5cb 40%, rgb(193, 198, 238) 100%);
+  border-radius: 15px;
+}
+
+.card-content{
+  background-color: rgb(212, 250, 215);
+  border-radius: 11px;
+}
+
+.contador {
+  text-align: right;
+}
+
+/* Quitar flechas del input de cantidad */
+input.contador::-webkit-outer-spin-button,
+input.contador::-webkit-inner-spin-button {
+  display: none;
+}
+
+mat-card {
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+  border-radius: 11px;
+}
+
+.boton-guardar {
+  padding: 10px 20px;
+  border-radius: 5px;
+  background-color: #32b30a !important;
+  color: rgb(255, 255, 255) !important;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 65%;
+  font-size: 1rem;
+}
+
+.boton-guardar mat-icon {
+  margin-right: 5px;
+}
+
+.boton-guardar:hover {
+  background-color: #70ca34;
+}
+
+.boton-guardar:active {
+  background-color: #0c9108;
+}
+
+.boton-repost{
+  padding: 10px 20px;
+  border-radius: 5px;
+  background-color: #449bf8 !important;
+  color: rgb(255, 255, 255) !important;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 65%;
+  font-size: 1rem;
+}
+
+.boton-repost mat-icon {
+  margin-right: 5px;
+}
+
+.boton-repost:hover {
+  background-color: #0b4d94;
+}
+
+.boton-repost:active {
+  background-color: #0a7efa;
+}
+
+
+.m2 {
+  position: relative;
+  width: 60%;
+  margin: 20px auto 20px auto;
+  background: #ece6e6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: 'Arial', sans-serif;
+  font-size: 2rem;
+}
+
+.m2::before,
+.m2::after {
+  --size: 5px;
+  content: "";
+  position: absolute;
+  top: calc(var(--size) / -2);
+  left: calc(var(--size) / -2);
+  width: calc(100% + var(--size));
+  height: calc(100% + var(--size));
+  background: radial-gradient(circle at 0 0, hsl(120, 94%, 56%), transparent),
+    radial-gradient(circle at 100% 0, #00a2ff, transparent),
+    radial-gradient(circle at 0 100%, #ff00c8, transparent),
+    radial-gradient(circle at 100% 100%, #6500ff, transparent);
+}
+
+.m2::after {
+  --size: 2px;
+  z-index: -1;
+}
+
+.m2::before {
+  --size: 10px;
+  z-index: -2;
+  filter: blur(2vmin);
+  animation: blur-animation 3s ease-in-out alternate infinite;
+}
+
+
+@keyframes blur-animation {
+  to {
+    filter: blur(3vmin);
+    transform: scale(1.05);
+  }
+}
+
+
+@keyframes gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+

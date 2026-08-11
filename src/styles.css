@@ -1,0 +1,22 @@
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+:root {
+  --primary-color: #cac3c5;
+  --accent-color: #dbe0f7;
+}
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  background-color: #ece6e6;
+}
+.accent{
+  background-color: var(--accent-color);
+  border-radius: 10px;
+}
+
+.primary{
+  background-color: var(--primary-color);
+  border-radius: 10px;
+}
+
+

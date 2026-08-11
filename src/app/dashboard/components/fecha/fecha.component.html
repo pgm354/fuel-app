@@ -1,0 +1,25 @@
+<form [formGroup]="fechaForm">
+  <mat-form-field>
+    <mat-label >Fecha</mat-label>
+    <input
+    matInput
+    [matDatepicker]="picker"
+    formControlName = "fecha"
+    >
+    <mat-hint>DD/MM/AAAA</mat-hint>
+    <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+    <mat-datepicker #picker></mat-datepicker>
+    <mat-error *ngIf="fechaForm.get('fecha')?.hasError('required') && fechaForm.get('fecha')?.touched">
+      Fecha obligatoria
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field style="margin-left: 30px">
+    <mat-label>Hora</mat-label>
+    <input matInput formControlName="hora" [ngxTimepicker]="timepicker" readonly >
+    <ngx-material-timepicker-toggle matIconSuffix [for]="timepicker"></ngx-material-timepicker-toggle>
+    <ngx-material-timepicker #timepicker></ngx-material-timepicker>
+    <mat-error *ngIf="fechaForm.get('hora')?.hasError('required') && fechaForm.get('hora')?.touched">
+    Hora obligatoria
+    </mat-error>
+  </mat-form-field>
+</form>

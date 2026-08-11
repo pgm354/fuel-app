@@ -1,0 +1,49 @@
+<form [formGroup]="personaForm" >
+  <!-- Aqui ngIf para seleccionar entre autocomplete o input normal, si dni es vacio: autocomplete-->
+  <mat-form-field>
+    <mat-label>Nombre</mat-label>
+    <div *ngIf="dniEscrito">
+      <input
+      matInput
+      type="text"
+      formControlName = "nombre"
+      >
+    </div>
+    <div *ngIf="!dniEscrito">
+      <input
+      matInput
+      type="text"
+      formControlName = "nombre"
+      [matAutocomplete]="auto"
+      >
+      <mat-autocomplete autoActiveFirstOption #auto="matAutocomplete" (optionSelected)="optionSelected($event)" >
+        @for (option of filteredOptions | async; track option){
+          <mat-option [value]="option">{{option.nombre}}</mat-option>
+        }
+      </mat-autocomplete>
+    </div>
+    <mat-chip *ngIf="nombreExist" [ngClass]="'chip-primary'" selected>Nombre: {{ nombreExist }}</mat-chip>
+    <mat-error *ngIf="personaForm.get('nombre')?.hasError('required') && personaForm.get('nombre')?.touched">
+      Nombre obligatorio
+    </mat-error>
+  </mat-form-field>
+
+  <mat-form-field style="margin-left: 30px" >
+    <mat-label>DNI</mat-label>
+    <input
+    matInput
+    type="text"
+    formControlName = "dni"
+    placeholder="00000000X"
+    >
+    <mat-chip *ngIf="dniExist" [ngClass]="'chip-primary'" selected>DNI: {{ dniExist }}</mat-chip>
+    <mat-error *ngIf="personaForm.get('dni')?.hasError('required') && personaForm.get('dni')?.touched">
+      DNI obligatorio
+    </mat-error>
+    <mat-error *ngIf="personaForm.get('dni')?.hasError('minlength') && personaForm.get('dni')?.touched">
+      DNI requiere 6 caracteres mín.
+    </mat-error>
+  </mat-form-field>
+
+
+</form>

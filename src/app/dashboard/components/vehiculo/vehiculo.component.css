@@ -1,0 +1,32 @@
+.chip-primary {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #f6f4fa !important;
+  color: rgb(0, 0, 0) !important;
+  z-index: 1;
+  height: 40px;
+  min-width: 200px;
+  max-width: 100%;
+  line-height: 40px;
+  text-indent: -5px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+}
+.mat-form-field-disabled {
+  opacity: 0.6;
+}
+
+.km {
+  text-align: right;
+}
+
+/* Quitar flechas del input de cantidad */
+input.km::-webkit-outer-spin-button,
+input.km::-webkit-inner-spin-button {
+  display: none;
+}

@@ -1,0 +1,193 @@
+<h2 class="m2">Recarga de Tanques</h2>
+<div class="izqtablaformydertotal" style="margin-top: 30px;">
+  <div class="izq"> <!--Izquierda-->
+    <div class="grid" >
+      <div class="col-12 sm:col-6" >
+        <mat-card>
+          <mat-card-content class="colorprueba">
+            <form [formGroup]="tankForm" (ngSubmit)="onSubmit()">
+              <!-- Fecha -->
+              <components-fecha (fechaData)="onFechaDataChange($event)"/>
+              <div style="display: flex; align-items: center;"> <!--Div para tener boton y campo en una linea-->
+              <!-- Cantidad -->
+              <mat-form-field style="flex-basis: auto;">
+                <mat-label >Combustible (L)</mat-label>
+                <input
+                matInput
+                type="number"
+                class="gasolina"
+                formControlName = "cantidad"
+                placeholder="0.00"
+                >
+                <mat-error *ngIf="tankForm.get('cantidad')?.hasError('required') && tankForm.get('cantidad')?.touched">
+                  Cantidad obligatoria
+                </mat-error>
+              </mat-form-field>
+              <!-- Selector Tanque -->
+              <mat-form-field style="margin-left: 30px">
+                <mat-label >Tanque</mat-label>
+                <mat-select formControlName="tanque" >
+                  <mat-option [value]="1">Tanque 1</mat-option>
+                  <mat-option [value]="2">Tanque 2</mat-option>
+                </mat-select>
+                <mat-error *ngIf="tankForm.get('tanque')?.hasError('required') && tankForm.get('tanque')?.touched">
+                  Elige un tanque
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Boton Añadir -->
+              <div class="flex justify-content-between"  style="margin-left: 32px ; margin-bottom: 22px">
+              <button
+                  mat-flat-button
+                  class="boton"
+                  type="submit"
+                >
+                  <mat-icon>add</mat-icon>
+                  Añadir
+                </button>
+              </div>
+              <!-- Aviso Tanque Vacío -->
+               <div *ngIf="tanque1Vacio">
+              <button type="button" class="faq-button" style="margin-left: 15px; margin-bottom: 20px;">
+                <mat-icon>priority_high</mat-icon>
+                <span class="tooltip">Tanque2 Vacío</span>
+              </button>
+              </div>
+              <div *ngIf="tanque2Vacio">
+                <button type="button" class="faq-button" style="margin-left: 15px; margin-bottom: 20px;">
+                  <mat-icon>priority_high</mat-icon>
+                  <span class="tooltip">Tanque1 Vacío</span>
+                </button>
+                </div>
+              <!-- Boton Repostaje -->
+              <div class="flex justify-content-between"  style="margin-left: 32px ; margin-bottom: 22px">
+                <button
+                    mat-flat-button
+                    class="boton-repost"
+                    type="button"
+                    (click)="verRepostaje()"
+                  >
+                    <mat-icon>local_gas_station</mat-icon>
+                    Respotaje
+                  </button>
+                </div>
+              </div> <!--Fin Div Línea-->
+
+            </form>
+          </mat-card-content>
+        </mat-card>
+      </div>
+      <!--Tabla-->
+      <components-table class="tabla"
+      [data]="fuelData"
+      [columnas]="columnas"/>
+    </div>
+  </div>
+
+  <!--  Tanques -->
+
+  <div class="der"> <!--Derecha-->
+    <div style="display: flex; align-items: center;">
+    <div class="tanque">
+      <div class="liquido" [style.height]="porcentajeLlenado1 + '%'"></div>
+      <div class="texto-tanque">
+        <span>Tanque 1:</span>
+        {{ totalTanque1 }} /{{maxTank}} (L)
+      </div>
+    </div>
+    <div class="tanque">
+      <div class="liquido" [style.height]="porcentajeLlenado2 + '%'"></div>
+      <div class="texto-tanque">
+        <span>Tanque 2:</span>
+        {{ totalTanque2 }} /{{maxTank}} (L)
+      </div>
+    </div>
+  </div>
+    <!-- Boton Editar -->
+    <div class="boton-editar" style="margin-left: 165px;">
+      <button
+          mat-flat-button
+          class="Btn"
+          type="submit"
+          (click)="editTank()"
+        > Editar
+        <svg class="svg" viewBox="0 0 512 512">
+          <path d="M410.3 231l11.3-11.3-33.9-33.9-62.1-62.1L291.7
+          89.8l-11.3 11.3-22.6 22.6L58.6 322.9c-10.4 10.4-18 23.3-22.2
+          37.4L1 480.7c-2.5 8.4-.2 17.5 6.1 23.7s15.3 8.5 23.7 6.1l120.3-35.4c14.1-4.2
+          27-11.8 37.4-22.2L387.7 253.7 410.3 231zM160 399.4l-9.1 22.7c-4 3.1-8.5 5.4-13.3
+          6.9L59.4 452l23-78.1c1.4-4.9 3.8-9.4 6.9-13.3l22.7-9.1v32c0 8.8 7.2 16 16 16h32zM362.7
+          18.7L348.3 33.2 325.7 55.8 314.3 67.1l33.9 33.9 62.1 62.1 33.9 33.9 11.3-11.3 22.6-22.6
+          14.5-14.5c25-25 25-65.5 0-90.5L453.3 18.7c-25-25-65.5-25-90.5 0zm-47.4 168l-144 144c-6.2
+          6.2-16.4 6.2-22.6 0s-6.2-16.4 0-22.6l144-144c6.2-6.2 16.4-6.2 22.6 0s6.2 16.4 0 22.6z">
+        </path>
+        </svg>
+        </button>
+      </div>
+  </div>
+</div>
+
+<!-- Modal edit -->
+<div class="modal" *ngIf="formEditActivo">
+  <div class="modal-content">
+      <span class="close" (click)="formEditActivo = false">&times;</span>
+      <h2>Editar Configuración</h2>
+      <div class="modal-forms">
+        <div class="form-section">
+          <h3>Editar Precio del Tanque</h3>
+          <form [formGroup]="precioForm" (ngSubmit)="onGuardarEdit()">
+            <div style="margin-left: 13px; margin-bottom: -20px;">
+              Precio Actual: {{precio}} €/L
+            </div>
+            <br>
+            <mat-form-field>
+              <mat-label>Precio por Litro</mat-label>
+              <input matInput type="number" formControlName="precio" placeholder="0.00">
+            </mat-form-field>
+            <button mat-flat-button class="animated-button" type="submit">
+              <svg xmlns="http://www.w3.org/2000/svg" class="arr-2" viewBox="0 0 24 24">
+                <path
+                  d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"
+                ></path>
+              </svg>
+              <span class="text">GUARDAR</span>
+              <span class="circle"></span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="arr-1" viewBox="0 0 24 24">
+                <path
+                  d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"
+                ></path>
+              </svg>
+            </button>
+          </form>
+        </div>
+        <div class="vertical-line"></div>
+        <div class="form-section">
+          <h3>Editar Aviso del Tanque</h3>
+          <form [formGroup]="avisoTanqueForm" (ngSubmit)="onGuardarAvisoTanque()">
+            <div style="margin-left: 13px; margin-bottom: -20px;">
+              Aviso Actual: {{avisoTanque}} L
+            </div>
+            <br>
+            <mat-form-field>
+              <mat-label>Litros para Aviso</mat-label>
+              <input matInput type="number" formControlName="avisoTanque" placeholder="0">
+            </mat-form-field>
+            <button mat-flat-button class="animated-button" type="submit">
+              <svg xmlns="http://www.w3.org/2000/svg" class="arr-2" viewBox="0 0 24 24">
+                <path
+                  d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"
+                ></path>
+              </svg>
+              <span class="text">GUARDAR</span>
+              <span class="circle"></span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="arr-1" viewBox="0 0 24 24">
+                <path
+                  d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"
+                ></path>
+              </svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>

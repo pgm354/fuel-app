@@ -1,0 +1,53 @@
+<h2 class="m2">Registro de Contador</h2>
+<div class="grid" >
+  <mat-card>
+    <mat-card-content class="card-content">
+      <form [formGroup]="contForm" (ngSubmit)="onSubmit()">
+        <div style="display: flex;">
+        <mat-form-field style="flex-basis: auto; align-items: center;">
+          <mat-label >Cantidad (L)</mat-label>
+          <input
+          matInput
+          type="number"
+          class="contador"
+          formControlName = "contador"
+          placeholder="0.00"
+          >
+          <mat-error *ngIf="contForm.get('contador')?.hasError('required') && contForm.get('contador')?.touched">
+            Cantidad obligatoria
+          </mat-error>
+        </mat-form-field>
+        <!--  Botón -->
+        <div class="flex justify-content-between"  style="margin-left: 30px ; margin-top: 4px;">
+          <button
+            mat-flat-button
+            class="boton-guardar"
+            type="submit"
+          >
+            <mat-icon>save</mat-icon>
+            Guardar
+          </button>
+        </div>
+        <!-- Boton Repostaje -->
+        <div class="flex justify-content-between"  style="margin-left: 30px ; margin-top: 4px;">
+          <button
+              mat-flat-button
+              class="boton-repost"
+              type="button"
+              (click)="verRepostaje()"
+            >
+              <mat-icon>local_gas_station</mat-icon>
+              Respotaje
+            </button>
+          </div>
+      </div> <!-- Fin línea -->
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>
+<br>
+<div class="tabla">
+  <components-table class="accent"
+                    [data]="contData"
+                    [columnas]="columnas"/>
+</div>
