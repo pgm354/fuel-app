@@ -1,20 +1,33 @@
 # FuelApp - Fleet Fuel Management System
 
-Frontend application built with Angular 19 for fuel consumption tracking and fleet management.
+Frontend Single Page Application (SPA) built with Angular 19 for fuel consumption tracking and fleet management.
 
 Developed by **Pablo Jesús Galera Martínez** (Frontend Developer Intern).
 
+---
+
 ## Features
-- Vehicle and driver management interface
-- Fuel tank level monitoring and alert indicators
-- Mock REST API integration using `json-server`
+
+* **Vehicle & Driver Management:** Interface to track drivers and fleet vehicles.
+* **Fuel Monitoring:** Real-time tank level monitoring and low-level alert indicators.
+* **Mock REST API:** Full CRUD operations integrated with `json-server`.
+
+---
 
 ## Getting Started
 
-### Development server
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`.
+### 1. Install Dependencies
+Run this command first to download all required modules:
+npm install
 
-### Backend (Mock Database)
-To run the mock API server:
-```bash
+### 2. Start the Backend (Mock Database)
+Run the simulated REST API server:
 npm run backend
+
+*Note: The local server will start at http://localhost:3000*
+
+### 3. Start the Development Server
+In a separate terminal window, launch the Angular application:
+npm start
+
+*Note: Navigate to http://localhost:4200/ in your browser.*
