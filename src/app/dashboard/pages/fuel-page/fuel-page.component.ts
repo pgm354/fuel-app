@@ -1,17 +1,31 @@
-import { ChangeDetectorRef, Component, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatInputModule} from '@angular/material/input';
+import {
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  inject,
+  OnInit,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { FuelService } from '../../services/fuel.service';
 import { PersonaComponent } from '../../components/persona/persona.component';
 import { VehiculoComponent } from '../../components/vehiculo/vehiculo.component';
 import { PersonaService } from '../../services/persona.service';
 import { VehiculoService } from '../../services/vehiculo.service';
-import { TableComponent } from "../../components/table/table.component";
-import { CommonModule } from '@angular/common';
-import  Swal  from 'sweetalert2';
+import { TableComponent } from '../../components/table/table.component';
+
+import Swal from 'sweetalert2';
 import { TableService } from '../../services/table.service';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { Router } from '@angular/router';
@@ -25,7 +39,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   selector: 'pages-fuel-page',
-  imports: [MatFormFieldModule,
+  imports: [
+    MatFormFieldModule,
     FormsModule,
     MatInputModule,
     MatIconModule,
@@ -38,75 +53,94 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     PersonaComponent,
     VehiculoComponent,
     TableComponent,
-    CommonModule,
-    FechaComponent],
+    FechaComponent,
+  ],
 
   templateUrl: './fuel-page.component.html',
-  styleUrl: './fuel-page.component.css'
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './fuel-page.component.css',
 })
-export class FuelPageComponent implements OnInit{
-
-  public totalTanque1: number = 0;//Total Tanque 1
-  public totalTanque2: number = 0;//Total Tanque 2
-  public idTanque: number = 0;//idTanque (para el selector)
-  public lastTankId: number = 0;//id del ultimo tanque usado
+export class FuelPageComponent implements OnInit {
+  public totalTanque1: number = 0; //Total Tanque 1
+  public totalTanque2: number = 0; //Total Tanque 2
+  public idTanque: number = 0; //idTanque (para el selector)
+  public lastTankId: number = 0; //id del ultimo tanque usado
 
   //AVISOS TANQUES VACIOS O MENORES A 800L
-  public tanque1Vacio : boolean = false;
-  public tanque2Vacio : boolean = false;
-  public tanque1Aviso : boolean = false;
-  public tanque2Aviso : boolean = false;
-  public avisoTanque : number = 0; //A cuanto si baja de esos Litros da el aviso => Se carga en loadTotalTank
+  public tanque1Vacio: boolean = false;
+  public tanque2Vacio: boolean = false;
+  public tanque1Aviso: boolean = false;
+  public tanque2Aviso: boolean = false;
+  public avisoTanque: number = 0; //A cuanto si baja de esos Litros da el aviso => Se carga en loadTotalTank
 
   //TOTAL COMB. CALCULADO (Suma de repostajes) Y TOTAL COMB. REAL (Contador actual - Contador previo)
   public totalFuel: number = 0;
   public totalReal: number = 0;
 
-  public mostrarContReal : boolean = false; //Muestra o No el totalReal (solo lo muestra si selecciona un idContador != 0)
+  public mostrarContReal: boolean = false; //Muestra o No el totalReal (solo lo muestra si selecciona un idContador != 0)
 
   public precio: number = 0; //Precio por L del repostaje
 
-
   private fb = inject(FormBuilder);
   //COLUMNAS TABLA
-  public columnas : string[] = ['id', 'numTicket','dni', 'nombre', 'matricula', 'chasis', 'km','tipo', 'cantidad', 'tanque','proveedor', 'coste' , 'fecha', 'idContador']
+  public columnas: string[] = [
+    'id',
+    'numTicket',
+    'dni',
+    'nombre',
+    'matricula',
+    'chasis',
+    'km',
+    'tipo',
+    'cantidad',
+    'tanque',
+    'proveedor',
+    'coste',
+    'fecha',
+    'idContador',
+  ];
 
   //FORMULARIO FUEL
-  public fuelForm : FormGroup = this.fb.group({
+  public fuelForm: FormGroup = this.fb.group({
     id: [''],
     idP: [''],
     idV: [''],
-    cantidad : ['', Validators.required],
-    numTicket : ['', Validators.required],
-    fecha : ['', Validators.required],
-    tanque : ['', Validators.required]
-  })
+    cantidad: ['', Validators.required],
+    numTicket: ['', Validators.required],
+    fecha: ['', Validators.required],
+    tanque: ['', Validators.required],
+  });
 
   //VARIABLES PARA EL SELECTOR DE CONTADOR
   public selectedContadorId: number = 0; //contador seleccionado
   public contadorIds: number[] = []; //posibilidades del selector
 
-
-  @ViewChild(PersonaComponent) personaComponent !: PersonaComponent;
-  @ViewChild(VehiculoComponent) vehiculoComponent !: VehiculoComponent;
-  @ViewChild(FechaComponent) fechaComponent !: FechaComponent;
-  @ViewChild(TankPageComponent) tankPageComponent !: TankPageComponent;
+  @ViewChild(PersonaComponent) personaComponent!: PersonaComponent;
+  @ViewChild(VehiculoComponent) vehiculoComponent!: VehiculoComponent;
+  @ViewChild(FechaComponent) fechaComponent!: FechaComponent;
+  @ViewChild(TankPageComponent) tankPageComponent!: TankPageComponent;
 
   //VARIABLES PARA RECIBIR LOS OUTPUTS
-  public personaData : {id : number, dni : string, nombre : string} | null = null;
-  public vehiculoData : {id : number, matricula : string, chasis : string, tipo : string, km : number} | null = null;
-  public fechaData : string | null = null;
+  public personaData: { id: number; dni: string; nombre: string } | null = null;
+  public vehiculoData: {
+    id: number;
+    matricula: string;
+    chasis: string;
+    tipo: string;
+    km: number;
+  } | null = null;
+  public fechaData: string | null = null;
 
   constructor(
-    private fuelService : FuelService,
-    private personaService : PersonaService,
-    private vehiculosService : VehiculoService,
-    private tableService : TableService,
-    private tankService : TankService,
-    private contService : ContService,
-    private cd : ChangeDetectorRef,
-    private router: Router
-  ){}
+    private fuelService: FuelService,
+    private personaService: PersonaService,
+    private vehiculosService: VehiculoService,
+    private tableService: TableService,
+    private tankService: TankService,
+    private contService: ContService,
+    private cd: ChangeDetectorRef,
+    private router: Router,
+  ) {}
 
   ngOnInit(): void {
     this.loadTabla(); //Carga la tabla, this.loadTotalFuel y this.loadTotalReal lo realiza en el loadTabla tambien.
@@ -121,7 +155,7 @@ export class FuelPageComponent implements OnInit{
   loadContadorIds(): void {
     this.contService.getContadores().subscribe({
       next: (contadores) => {
-        this.contadorIds = contadores.map(c => c.id);
+        this.contadorIds = contadores.map((c) => c.id);
       },
       error: (err) => {
         console.error('Error al cargar los IDs de contador:', err);
@@ -129,20 +163,19 @@ export class FuelPageComponent implements OnInit{
     });
   }
 
-
   //OBTIENE EL ULTIMO TANQUE UTILIZADO PARA REPOSTAR -> Para proponerlo como tanque a usar
-  getIdTankFromLastComb() : void{
+  getIdTankFromLastComb(): void {
     this.fuelService.getLastComb().subscribe({
-      next : (lastComb) => {
+      next: (lastComb) => {
         this.fuelForm.patchValue({
-          tanque : lastComb.tanque
-        })
-        return
+          tanque: lastComb.tanque,
+        });
+        return;
       },
       error(err) {
         console.log('Error al obtener el ultimo registro de repostaje: ', err);
       },
-    })
+    });
   }
 
   // OBTIENE EL AVISO TANQUE
@@ -153,24 +186,30 @@ export class FuelPageComponent implements OnInit{
       },
       error(err) {
         console.log('Error obteniendo el aviso del tanque: ', err);
-      }
+      },
     });
   }
 
   //RECIBEN LOS OUTPUTS DE PERSONA VEHICULO Y FECHA:
-  onPersonaDataChange(data: { id: number, dni: string, nombre: string }) {
+  onPersonaDataChange(data: { id: number; dni: string; nombre: string }) {
     this.personaData = data;
     //console.log('Datos de persona recibidos:', this.personaData); //PARA MOSTRAR LA PERSONA RECIBIDA
   }
 
   //...
-  onVehiculoDataChange(data: { id: number, matricula: string, chasis: string, tipo: string, km: number }){
+  onVehiculoDataChange(data: {
+    id: number;
+    matricula: string;
+    chasis: string;
+    tipo: string;
+    km: number;
+  }) {
     this.vehiculoData = data;
     //console.log('Datos de vehiculo recibidos:', this.vehiculoData); //PARA MOSTRAR EL VEHICULO RECIBIDO
   }
 
   //...
-  onFechaDataChange(data: string ){
+  onFechaDataChange(data: string) {
     this.fechaData = data;
     //console.log('Fecha recibida:', this.fechaData); //PARA MOSTRAR LA FECHA RECIBIDA
   }
@@ -186,15 +225,15 @@ export class FuelPageComponent implements OnInit{
   }
 
   //OBTIENE EL PRECIO DEL COMBUSTIBLE
-  getPrecio(){
+  getPrecio() {
     this.tankService.getPrecio().subscribe({
-      next : (tank) => {
-        this.precio = tank.precio
+      next: (tank) => {
+        this.precio = tank.precio;
       },
       error(err) {
-        console.log('Error obteniendo el tanque para editarlo: ', err)
+        console.log('Error obteniendo el tanque para editarlo: ', err);
       },
-    })
+    });
   }
 
   //CARGA EL COMBUSTIBLE REAL (contador)
@@ -207,7 +246,7 @@ export class FuelPageComponent implements OnInit{
       this.mostrarContReal = true;
       this.contService.getContadores().subscribe({
         next: (contadores) => {
-          const contador = contadores.find(c => c.id === contadorId);
+          const contador = contadores.find((c) => c.id === contadorId);
           if (contador) {
             this.totalReal = contador.consumoReal;
           } else {
@@ -222,7 +261,6 @@ export class FuelPageComponent implements OnInit{
       });
     }
   }
-
 
   //CARGA EL COMBUSTIBLE TOTAL
   loadTotalFuel(contadorId?: number): void {
@@ -240,7 +278,7 @@ export class FuelPageComponent implements OnInit{
       // Carga Consumo Total para el contador seleccionado
       this.contService.getContadores().subscribe({
         next: (contadores) => {
-          const contador = contadores.find(c => c.id === contadorId);
+          const contador = contadores.find((c) => c.id === contadorId);
           if (contador) {
             this.totalFuel = contador.consumoTotal;
           } else {
@@ -255,70 +293,70 @@ export class FuelPageComponent implements OnInit{
     }
   }
 
-
-
   //CARGA LOS VALORES ACTUALES DE LOS TANQUES
-  loadTotalTank(): void{
+  loadTotalTank(): void {
     this.tankService.getAvisoTanque().subscribe({
       next: (data) => {
         this.avisoTanque = data.avisoTanque;
 
         this.tankService.getTotalTank(1).subscribe({
-          next: (tank) =>{
+          next: (tank) => {
             this.totalTanque1 = tank.totalTanque;
             //Aviso tanque vacio
-            if(this.totalTanque1 <= 0){
+            if (this.totalTanque1 <= 0) {
               this.tanque1Vacio = true;
               this.tanque1Aviso = true;
-            }else if(this.totalTanque1 <= this.avisoTanque){
+            } else if (this.totalTanque1 <= this.avisoTanque) {
               this.tanque1Aviso = true;
               this.tanque1Vacio = false;
-            }
-            else{
+            } else {
               this.tanque1Aviso = false;
               this.tanque1Vacio = false;
             }
           },
           error(err) {
-            console.log('Error al cargar el tanque 1 total mediante loadTotalFuel', err)
+            console.log(
+              'Error al cargar el tanque 1 total mediante loadTotalFuel',
+              err,
+            );
           },
-        })
+        });
         this.tankService.getTotalTank(2).subscribe({
-          next: (tank) =>{
+          next: (tank) => {
             this.totalTanque2 = tank.totalTanque;
             //Aviso tanque vacio
-            if(this.totalTanque2 <= 0){
+            if (this.totalTanque2 <= 0) {
               this.tanque2Vacio = true;
               this.tanque2Aviso = true;
-            }else if(this.totalTanque2 <= this.avisoTanque){
+            } else if (this.totalTanque2 <= this.avisoTanque) {
               this.tanque2Aviso = true;
               this.tanque2Vacio = false;
-            }
-            else{
-            this.tanque2Aviso = false;
-            this.tanque2Vacio = false;
+            } else {
+              this.tanque2Aviso = false;
+              this.tanque2Vacio = false;
             }
           },
           error(err) {
-            console.log('Error al cargar el tanque 2 total mediante loadTotalFuel', err)
+            console.log(
+              'Error al cargar el tanque 2 total mediante loadTotalFuel',
+              err,
+            );
           },
-        })
+        });
       },
       error(err) {
         console.log('Error obteniendo el aviso del tanque: ', err);
-      }
+      },
     });
   }
 
-
   //LOGICA => Boton Guardar
-  onSubmit() : void{
-
+  onSubmit(): void {
     //COMPROBACION ERRORES
     //Persona
-    if(this.personaComponent){
-      const personaForm = this.personaComponent.personaForm
-      console.log('Comprobando errores persona... ')
+    if (this.personaComponent) {
+      const personaForm = this.personaComponent.personaForm;
+      console.log('Comprobando errores persona... ');
 
       // Forzar validación del formulario
       personaForm.markAllAsTouched();
@@ -326,25 +364,24 @@ export class FuelPageComponent implements OnInit{
 
       // Si personaForm inválido, mensaje error
       if (personaForm.invalid) {
-
         // Mostrar errores en la consola
-        console.log("Errores Form:", personaForm.errors);
-        console.log("Errores DNI:", personaForm.get("dni")?.errors);
-        console.log("Errores Nombre:", personaForm.get("nombre")?.errors);
+        console.log('Errores Form:', personaForm.errors);
+        console.log('Errores DNI:', personaForm.get('dni')?.errors);
+        console.log('Errores Nombre:', personaForm.get('nombre')?.errors);
 
         Swal.fire({
-          icon: "error",
-          title: "Error en el formulario",
-          text: "Por favor, revisa los datos de la persona.",
+          icon: 'error',
+          title: 'Error en el formulario',
+          text: 'Por favor, revisa los datos de la persona.',
         });
         return;
       }
     }
 
     //Vehiculo
-    if(this.vehiculoComponent){
-      const vehiculoForm = this.vehiculoComponent.vehiculoForm
-      console.log('Comprobando errores vehiculo... ')
+    if (this.vehiculoComponent) {
+      const vehiculoForm = this.vehiculoComponent.vehiculoForm;
+      console.log('Comprobando errores vehiculo... ');
 
       // Forzar validación del formulario
       vehiculoForm.markAllAsTouched();
@@ -352,303 +389,352 @@ export class FuelPageComponent implements OnInit{
 
       // Si personaForm inválido, mensaje error
       if (vehiculoForm.invalid) {
-
         // Mostrar errores en la consola
-        console.log("Errores Form:", vehiculoForm.errors);
-        console.log("Errores Matricula:", vehiculoForm.get("dni")?.errors);
-        console.log("Errores Chasis:", vehiculoForm.get("nombre")?.errors);
-        console.log("Errores Tipo:", vehiculoForm.get("tipo")?.errors);
-        console.log("Errores Km:", vehiculoForm.get("km")?.errors);
+        console.log('Errores Form:', vehiculoForm.errors);
+        console.log('Errores Matricula:', vehiculoForm.get('dni')?.errors);
+        console.log('Errores Chasis:', vehiculoForm.get('nombre')?.errors);
+        console.log('Errores Tipo:', vehiculoForm.get('tipo')?.errors);
+        console.log('Errores Km:', vehiculoForm.get('km')?.errors);
 
         Swal.fire({
-          icon: "error",
-          title: "Error en el formulario",
-          text: "Por favor, revisa los datos del vehiculo.",
+          icon: 'error',
+          title: 'Error en el formulario',
+          text: 'Por favor, revisa los datos del vehiculo.',
         });
         return;
       }
     }
 
     //Combustible y Ticket
-    console.log('Comprobando errores cantidad y numero de Ticket')
-    if(this.fuelForm.get("cantidad")?.errors || this.fuelForm.get("numTicket")?.errors){
+    console.log('Comprobando errores cantidad y numero de Ticket');
+    if (
+      this.fuelForm.get('cantidad')?.errors ||
+      this.fuelForm.get('numTicket')?.errors
+    ) {
       // Forzar validación del formulario
       this.fuelForm.markAllAsTouched();
       this.fuelForm.updateValueAndValidity();
-      if(this.fuelForm.get("cantidad")?.errors){
-      console.log("Errores Cantidad:", this.fuelForm.get("cantidad")?.errors);
-      Swal.fire({
-        icon: "error",
-        title: "Error en el formulario",
-        text: "Por favor, revisa el combustible",
-      });
-      return;
-      }else if(this.fuelForm.get("numTicket")?.errors){
-      console.log("Errores Numero de Ticket:", this.fuelForm.get("numTicket")?.errors);
-      Swal.fire({
-        icon: "error",
-        title: "Error en el formulario",
-        text: "Por favor, revisa el ticket",
-      });
-      return;
+      if (this.fuelForm.get('cantidad')?.errors) {
+        console.log('Errores Cantidad:', this.fuelForm.get('cantidad')?.errors);
+        Swal.fire({
+          icon: 'error',
+          title: 'Error en el formulario',
+          text: 'Por favor, revisa el combustible',
+        });
+        return;
+      } else if (this.fuelForm.get('numTicket')?.errors) {
+        console.log(
+          'Errores Numero de Ticket:',
+          this.fuelForm.get('numTicket')?.errors,
+        );
+        Swal.fire({
+          icon: 'error',
+          title: 'Error en el formulario',
+          text: 'Por favor, revisa el ticket',
+        });
+        return;
       }
       Swal.fire({
-        icon: "error",
-        title: "Error en el formulario",
-        text: "Por favor, revisa el combustible y ticket ",
+        icon: 'error',
+        title: 'Error en el formulario',
+        text: 'Por favor, revisa el combustible y ticket ',
       });
       return;
     }
 
     //Ticket existente?
-    console.log('Comprobando si el ticket existe ya')
-    this.fuelService.getByTicket(this.fuelForm.get("numTicket")?.value).subscribe({
-      next : (comb) => {
-        if(comb){
-          console.log('Error: Número de Ticket existente');
-          Swal.fire({
-            icon: "error",
-            title: "Error de ticket existente",
-            text: "Por favor, selecciona otro numero de ticket",
-          });
-          return;
-        }
-      },
-      error(err) {
-        console.log('Error al obtener los registros de repostaje: ', err)
-      },
-    })
+    console.log('Comprobando si el ticket existe ya');
+    this.fuelService
+      .getByTicket(this.fuelForm.get('numTicket')?.value)
+      .subscribe({
+        next: (comb) => {
+          if (comb) {
+            console.log('Error: Número de Ticket existente');
+            Swal.fire({
+              icon: 'error',
+              title: 'Error de ticket existente',
+              text: 'Por favor, selecciona otro numero de ticket',
+            });
+            return;
+          }
+        },
+        error(err) {
+          console.log('Error al obtener los registros de repostaje: ', err);
+        },
+      });
 
     //Fecha/Hora
-    console.log('Comprobando errores Fecha/Hora')
-    if(this.fechaComponent){
+    console.log('Comprobando errores Fecha/Hora');
+    if (this.fechaComponent) {
       const fechaForm = this.fechaComponent.fechaForm;
-      console.log('Comprobando errores fecha/hora... ')
+      console.log('Comprobando errores fecha/hora... ');
       // Forzar validación del formulario
       fechaForm.markAllAsTouched();
       fechaForm.updateValueAndValidity();
       if (fechaForm.invalid) {
-      console.log("Errores Fecha/Hora:", fechaForm.get("fecha")?.errors);
-      Swal.fire({
-        icon: "error",
-        title: "Error en el formulario",
-        text: "Por favor, selecciona una fecha/hora ",
-      });
-      return;
+        console.log('Errores Fecha/Hora:', fechaForm.get('fecha')?.errors);
+        Swal.fire({
+          icon: 'error',
+          title: 'Error en el formulario',
+          text: 'Por favor, selecciona una fecha/hora ',
+        });
+        return;
       }
     }
 
     //Tanque
-    console.log('Comprobando errores selector tanque... ')
-    if(this.fuelForm.get("tanque")?.errors){
-      console.log("Errores Tanque:", this.fuelForm.get("tanque")?.errors);
+    console.log('Comprobando errores selector tanque... ');
+    if (this.fuelForm.get('tanque')?.errors) {
+      console.log('Errores Tanque:', this.fuelForm.get('tanque')?.errors);
 
-        // Forzar validación del formulario
-        this.fuelForm.markAllAsTouched();
-        this.fuelForm.updateValueAndValidity();
+      // Forzar validación del formulario
+      this.fuelForm.markAllAsTouched();
+      this.fuelForm.updateValueAndValidity();
 
       Swal.fire({
-        icon: "error",
-        title: "Error en el formulario",
-        text: "Por favor, selecciona un tanque.",
+        icon: 'error',
+        title: 'Error en el formulario',
+        text: 'Por favor, selecciona un tanque.',
       });
       return;
     }
 
     //CARGAR PERSONAS VEHICULOS Y COMBUSTIBLE A LA DB (tambien recarga la tabla y el totalFuel)
     //Persona
-    if(this.personaData){
-
+    if (this.personaData) {
       this.personaService.addPersona(this.personaData).subscribe({
         next: (responseP) => {
-        console.log('Persona cargada: ', responseP)
+          console.log('Persona cargada: ', responseP);
 
-        //Vehiculo
-        if(this.vehiculoData){
+          //Vehiculo
+          if (this.vehiculoData) {
             this.vehiculosService.addVehiculo(this.vehiculoData).subscribe({
-              next: (responseV) =>{
-              console.log('Vehiculo cargado: ', responseV)
+              next: (responseV) => {
+                console.log('Vehiculo cargado: ', responseV);
 
-            //Carga de Combustible
-            this.idTanque = this.fuelForm.get('tanque')!.value;
-            const fuelData = {
-              id : this.fuelForm.get('id')!.value,
-              idP : responseP.id, //id ya cambiado en addPersona
-              idV : responseV.id, //id ya cambiado en addVehiculo
-              idContador: this.selectedContadorId, //por default se pone a 0 ya que hasta que no se guarde el contador no se actualiza al id de ese contador
-              cantidad : this.fuelForm.get('cantidad')!.value,
-              numTicket : this.fuelForm.get('numTicket')!.value,
-              fecha : this.fechaData || '',
-              coste: this.precio*this.fuelForm.get('cantidad')!.value,
-              kmV : responseV.km,
-              proveedor: "FuelCorp",
-              tanque: this.fuelForm.get('tanque')!.value
-            }
+                //Carga de Combustible
+                this.idTanque = this.fuelForm.get('tanque')!.value;
+                const fuelData = {
+                  id: this.fuelForm.get('id')!.value,
+                  idP: responseP.id, //id ya cambiado en addPersona
+                  idV: responseV.id, //id ya cambiado en addVehiculo
+                  idContador: this.selectedContadorId, //por default se pone a 0 ya que hasta que no se guarde el contador no se actualiza al id de ese contador
+                  cantidad: this.fuelForm.get('cantidad')!.value,
+                  numTicket: this.fuelForm.get('numTicket')!.value,
+                  fecha: this.fechaData || '',
+                  coste: this.precio * this.fuelForm.get('cantidad')!.value,
+                  kmV: responseV.km,
+                  proveedor: 'FuelCorp',
+                  tanque: this.fuelForm.get('tanque')!.value,
+                };
 
-            this.fuelService.addCombustible(fuelData).subscribe({
-              next: (response) =>{
+                this.fuelService.addCombustible(fuelData).subscribe({
+                  next: (response) => {
+                    console.log('Carga de combustible registrada: ', response);
+                    //Get TotalFuel
+                    this.fuelService.getTotalFuel().subscribe({
+                      next: (fuel) => {
+                        const totalActual: number = fuel.totalFuel || 0;
+                        console.log('totalActual', totalActual);
+                        let totalNuevo: number =
+                          Number(totalActual) + Number(fuelData.cantidad);
+                        if (this.selectedContadorId !== 0) {
+                          //Si elegimos un contador ya existente, el consumoTotal base que
+                          // lleva el conteo para el nuevo contador debe quedarse igual que estaba sin aumentar
+                          totalNuevo = Number(totalActual);
+                        }
+                        //Actualizar TotalFuel
+                        this.fuelService.updateTotalFuel(totalNuevo).subscribe({
+                          next: () => {
+                            console.log(
+                              'Total de combustible actualizado: ',
+                              totalNuevo,
+                            );
+                            this.totalFuel = totalNuevo;
 
-              console.log('Carga de combustible registrada: ', response)
-              //Get TotalFuel
-              this.fuelService.getTotalFuel().subscribe({
-                next: (fuel) => {
+                            //Get TotalTanque
+                            this.tankService
+                              .getTotalTank(this.idTanque)
+                              .subscribe({
+                                next: (tanque) => {
+                                  const totalActual: number =
+                                    tanque.totalTanque || 0;
+                                  console.log('totalActual', totalActual);
+                                  const totalNuevo: number =
+                                    Number(totalActual) -
+                                    Number(fuelData.cantidad);
 
-                  const totalActual : number = fuel.totalFuel || 0
-                  console.log('totalActual',totalActual)
-                  let totalNuevo : number = Number(totalActual) + Number(fuelData.cantidad)
-                  if(this.selectedContadorId !== 0){ //Si elegimos un contador ya existente, el consumoTotal base que
-                  // lleva el conteo para el nuevo contador debe quedarse igual que estaba sin aumentar
-                    totalNuevo = Number(totalActual)
-                  }
-                    //Actualizar TotalFuel
-                  this.fuelService.updateTotalFuel(totalNuevo).subscribe({
-                    next: () => {
-
-                      console.log('Total de combustible actualizado: ', totalNuevo)
-                      this.totalFuel = totalNuevo;
-
-                      //Get TotalTanque
-                      this.tankService.getTotalTank(this.idTanque).subscribe({
-                        next: (tanque) =>{
-                          const totalActual : number = tanque.totalTanque || 0
-                          console.log('totalActual',totalActual)
-                          const totalNuevo : number = Number(totalActual) - Number(fuelData.cantidad)
-
-                          //Actualizar TotalTanque
-                          this.tankService.updateTotalTank(this.idTanque,totalNuevo).subscribe({
-                            next: () => {
-                              if(this.selectedContadorId !== 0){ //si selecciona un contador existente
-                                this.contService.getContadorById(this.selectedContadorId).subscribe({
-                                  next : (contador) => {
-                                    const nuevoConsTotal = Number(contador.consumoTotal) + Number(fuelData.cantidad)
-                                    const nuevaDif = Number(nuevoConsTotal) - Number(contador.consumoReal)
-                                    this.contService.updateContadorId(this.selectedContadorId, nuevoConsTotal, nuevaDif).subscribe({
+                                  //Actualizar TotalTanque
+                                  this.tankService
+                                    .updateTotalTank(this.idTanque, totalNuevo)
+                                    .subscribe({
                                       next: () => {
-                                        console.log('Contador actualizado');
+                                        if (this.selectedContadorId !== 0) {
+                                          //si selecciona un contador existente
+                                          this.contService
+                                            .getContadorById(
+                                              this.selectedContadorId,
+                                            )
+                                            .subscribe({
+                                              next: (contador) => {
+                                                const nuevoConsTotal =
+                                                  Number(
+                                                    contador.consumoTotal,
+                                                  ) + Number(fuelData.cantidad);
+                                                const nuevaDif =
+                                                  Number(nuevoConsTotal) -
+                                                  Number(contador.consumoReal);
+                                                this.contService
+                                                  .updateContadorId(
+                                                    this.selectedContadorId,
+                                                    nuevoConsTotal,
+                                                    nuevaDif,
+                                                  )
+                                                  .subscribe({
+                                                    next: () => {
+                                                      console.log(
+                                                        'Contador actualizado',
+                                                      );
 
-                                        this.ngOnInit();
-                                        Swal.fire({
-                                          icon: 'success',
-                                          title: 'Registrado'
-                                        });
-                                        this.personaComponent.resetForm();
-                                        this.vehiculoComponent.resetForm();
-                                        this.fechaComponent.ngOnInit();
-                                        this.fuelForm.reset();
+                                                      this.ngOnInit();
+                                                      Swal.fire({
+                                                        icon: 'success',
+                                                        title: 'Registrado',
+                                                      });
+                                                      this.personaComponent.resetForm();
+                                                      this.vehiculoComponent.resetForm();
+                                                      this.fechaComponent.ngOnInit();
+                                                      this.fuelForm.reset();
+                                                    },
+                                                    error(err) {
+                                                      console.log(
+                                                        'Error al actualizar el contador',
+                                                        err,
+                                                      );
+                                                    },
+                                                  });
+                                              },
+                                              error(err) {
+                                                console.log(
+                                                  'Error al obtener el contador por Id: ',
+                                                  err,
+                                                );
+                                              },
+                                            });
+                                        } else {
+                                          this.ngOnInit();
+                                          Swal.fire({
+                                            icon: 'success',
+                                            title: 'Registrado',
+                                          });
+                                          this.personaComponent.resetForm();
+                                          this.vehiculoComponent.resetForm();
+                                          this.fechaComponent.ngOnInit();
+                                          this.fuelForm.reset();
+                                        }
                                       },
                                       error(err) {
-                                        console.log('Error al actualizar el contador', err)
+                                        console.log(
+                                          'Error al actualizar el tanque total: ',
+                                        );
                                       },
-                                    })
-                                  },
-                                  error(err) {
-                                    console.log('Error al obtener el contador por Id: ', err)
-                                  },
-                                })
-                              } else{
-                              this.ngOnInit();
-                              Swal.fire({
-                                icon: 'success',
-                                title: 'Registrado'
-                              });
-                              this.personaComponent.resetForm();
-                              this.vehiculoComponent.resetForm();
-                              this.fechaComponent.ngOnInit();
-                              this.fuelForm.reset();
-                            }
-                            },
-                            error(err) {
-                              console.log('Error al actualizar el tanque total: ')
-                            },
-                          }) //Fin Actualizar TotalTanque
-
-
-                        },
-                        error(err) {
-                          console.log('Error al obtener el tanque total: ')
-                        },
-                      }) //Fin Get TotalTanque
-
-                    },
-                    error: (err) => {
-                      console.error('Error al actualizar el fuel total: ', err)
-                    }
-                  }) //Fin Actualizar TotalFuel
-                },
-                error: (err) => {
-                  console.error('Error al obtener el fuel total: ', err)
-                }
-              })//Fin TotalFuel
-
+                                    }); //Fin Actualizar TotalTanque
+                                },
+                                error(err) {
+                                  console.log(
+                                    'Error al obtener el tanque total: ',
+                                  );
+                                },
+                              }); //Fin Get TotalTanque
+                          },
+                          error: (err) => {
+                            console.error(
+                              'Error al actualizar el fuel total: ',
+                              err,
+                            );
+                          },
+                        }); //Fin Actualizar TotalFuel
+                      },
+                      error: (err) => {
+                        console.error('Error al obtener el fuel total: ', err);
+                      },
+                    }); //Fin TotalFuel
+                  },
+                  error: (err) => {
+                    console.error(
+                      'Error al cargar el combustible a añadir: ',
+                      err,
+                    );
+                  },
+                }); //Fin Comb
               },
               error: (err) => {
-                console.error('Error al cargar el combustible a añadir: ', err)
-              }
-            }); //Fin Comb
-            },
-            error: (err) => {
-              console.error('Error al cargar el vehiculo: ', err)
-            }
-          });
-        }//Fin Veh
+                console.error('Error al cargar el vehiculo: ', err);
+              },
+            });
+          } //Fin Veh
         },
         error: (err) => {
-          console.error('Error al cargar la persona: ', err)
-        }
+          console.error('Error al cargar la persona: ', err);
+        },
       });
-    }//Fin Persona
+    } //Fin Persona
   } //FIN ONSUBMIT()
 
-
   //CARGA LA TABLA, JUNTO CON LA COMPROBACION DE EL SELECTOR DEL IDContador Y TAMBIEN RECARGA EL CONSUMO TOTAL Y EL CONSUMO REAL
-   public fuelData: any[] = [];
+  public fuelData: any[] = [];
   //Variable que se importa a tabla (mediante el input en el comp tabla), pero donde realmente se ve es en el [data]=fuelData del fuel-page html
-  loadTabla(): void{
-  this.tableService.getCombustible().subscribe({
-    next: (combustible) => {
-      this.tableService.getPersona().subscribe({
-        next: (personas) => {
-          this.tableService.getVehiculo().subscribe({
-            next: (vehiculos) => {
-              this.fuelData = combustible
-                .filter(c => c.idContador === this.selectedContadorId) //idContador seleccionado en el selector
-                .map(c => {
-                  const persona = personas.find(p => p.id === c.idP);
-                  const vehiculo = vehiculos.find(v => v.id === c.idV);
-                  return {
-                    id: c.id,
-                    numTicket: c.numTicket,
-                    dni: persona?.dni,
-                    nombre: persona?.nombre,
-                    matricula: vehiculo?.matricula,
-                    chasis: vehiculo?.chasis,
-                    km: c.kmV,
-                    tipo: vehiculo?.tipo,
-                    cantidad: c.cantidad,
-                    tanque: c.tanque,
-                    proveedor: c.proveedor,
-                    coste: c.coste,
-                    fecha: c.fecha,
-                    idContador: c.idContador
-                  };
-                });
+  loadTabla(): void {
+    this.tableService.getCombustible().subscribe({
+      next: (combustible) => {
+        this.tableService.getPersona().subscribe({
+          next: (personas) => {
+            this.tableService.getVehiculo().subscribe({
+              next: (vehiculos) => {
+                this.fuelData = combustible
+                  .filter((c) => c.idContador === this.selectedContadorId) //idContador seleccionado en el selector
+                  .map((c) => {
+                    const persona = personas.find((p) => p.id === c.idP);
+                    const vehiculo = vehiculos.find((v) => v.id === c.idV);
+                    return {
+                      id: c.id,
+                      numTicket: c.numTicket,
+                      dni: persona?.dni,
+                      nombre: persona?.nombre,
+                      matricula: vehiculo?.matricula,
+                      chasis: vehiculo?.chasis,
+                      km: c.kmV,
+                      tipo: vehiculo?.tipo,
+                      cantidad: c.cantidad,
+                      tanque: c.tanque,
+                      proveedor: c.proveedor,
+                      coste: c.coste,
+                      fecha: c.fecha,
+                      idContador: c.idContador,
+                    };
+                  });
                 this.loadTotalFuel(this.selectedContadorId); //Recalcula el Consumo Total
                 this.loadTotalReal(this.selectedContadorId); //Recalcula y muestra (si no es id=0) el Consumo Real
-            },
-            error: (err) => {
-              console.error('Error al cargar el vehiculo para la tabla: ', err);
-            },
-          });
-        },
-        error: (err) => {
-          console.error('Error al cargar la persona para la tabla: ', err);
-        },
-      });
-    },
-    error: (err) => {
-      console.error('Error al cargar la cantidad de combustible para la tabla: ', err);
-    },
+              },
+              error: (err) => {
+                console.error(
+                  'Error al cargar el vehiculo para la tabla: ',
+                  err,
+                );
+              },
+            });
+          },
+          error: (err) => {
+            console.error('Error al cargar la persona para la tabla: ', err);
+          },
+        });
+      },
+      error: (err) => {
+        console.error(
+          'Error al cargar la cantidad de combustible para la tabla: ',
+          err,
+        );
+      },
     });
   }
 }
-

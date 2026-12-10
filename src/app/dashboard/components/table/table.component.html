@@ -1,39 +1,52 @@
-<div class="col-12 sm:col-6 ">
-
+<div class="col-12 sm:col-6">
   <div class="filtros-container">
     <button class="filter" (click)="toggleFiltros()">
       <svg viewBox="0 0 512 512" height="1em">
-          <path
-              d="M0 416c0 17.7 14.3 32 32 32l54.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48L480 448c17.7 0 32-14.3 32-32s-14.3-32-32-32l-246.7 0c-12.3-28.3-40.5-48-73.3-48s-61 19.7-73.3 48L32 384c-17.7 0-32 14.3-32 32zm128 0a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zM320 256a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm32-80c-32.8 0-61 19.7-73.3 48L32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l246.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48l54.7 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-54.7 0c-12.3-28.3-40.5-48-73.3-48zM192 128a32 32 0 1 1 0-64 32 32 0 1 1 0 64zm73.3-64C253 35.7 224.8 16 192 16s-61 19.7-73.3 48L32 64C14.3 64 0 78.3 0 96s14.3 32 32 32l86.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48L480 128c17.7 0 32-14.3 32-32s-14.3-32-32-32L265.3 64z"
-          ></path>
+        <path
+          d="M0 416c0 17.7 14.3 32 32 32l54.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48L480 448c17.7 0 32-14.3 32-32s-14.3-32-32-32l-246.7 0c-12.3-28.3-40.5-48-73.3-48s-61 19.7-73.3 48L32 384c-17.7 0-32 14.3-32 32zm128 0a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zM320 256a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm32-80c-32.8 0-61 19.7-73.3 48L32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l246.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48l54.7 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-54.7 0c-12.3-28.3-40.5-48-73.3-48zM192 128a32 32 0 1 1 0-64 32 32 0 1 1 0 64zm73.3-64C253 35.7 224.8 16 192 16s-61 19.7-73.3 48L32 64C14.3 64 0 78.3 0 96s14.3 32 32 32l86.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48L480 128c17.7 0 32-14.3 32-32s-14.3-32-32-32L265.3 64z"
+        ></path>
       </svg>
     </button>
-    <div *ngIf="filtrosVisibles">
-    <mat-form-field class="filtro" *ngFor="let columna of columnas" >
-      <mat-label>{{ columna | columnaNombre }}</mat-label>
-      <input matInput (keyup)="applyFilter(columna, $event)" placeholder="Buscar...">
-    </mat-form-field>
-    </div>
+    @if (filtrosVisibles) {
+      <div>
+        @for (columna of columnas; track columna) {
+          <mat-form-field class="filtro">
+            <mat-label>{{ columna | columnaNombre }}</mat-label>
+            <input
+              matInput
+              (keyup)="applyFilter(columna, $event)"
+              placeholder="Buscar..."
+            />
+          </mat-form-field>
+        }
+      </div>
+    }
   </div>
   <div class="table-container">
     <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">
-
-      <ng-container *ngFor="let item of columnas" matColumnDef="{{item}}">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> {{item | columnaNombre}} </th>
-        <td mat-cell *matCellDef="let element"> {{element[item] | tipoVehiculo}} </td>
-      </ng-container>
+      @for (item of columnas; track item) {
+        <ng-container matColumnDef="{{ item }}">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ item | columnaNombre }}
+          </th>
+          <td mat-cell *matCellDef="let element">
+            {{ element[item] | tipoVehiculo }}
+          </td>
+        </ng-container>
+      }
 
       <tr mat-header-row *matHeaderRowDef="columnas"></tr>
-      <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
-
+      <tr mat-row *matRowDef="let row; columns: columnas"></tr>
     </table>
     <div class="excelbutton-container">
-      <button title="Descargar Tabla en Excel" mat-button (click)="downloadExcel()" class="excelbutton">
+      <button
+        title="Descargar Tabla en Excel"
+        mat-button
+        (click)="downloadExcel()"
+        class="excelbutton"
+      >
         <mat-icon>download</mat-icon> Excel
       </button>
     </div>
   </div>
 </div>
-
-
-

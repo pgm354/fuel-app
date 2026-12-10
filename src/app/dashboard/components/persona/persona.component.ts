@@ -1,6 +1,19 @@
 import { CommonModule, AsyncPipe } from '@angular/common';
-import {  Component, EventEmitter, inject, OnInit, Output } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  Component,
+  EventEmitter,
+  inject,
+  OnInit,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+import {
+  FormArray,
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -9,8 +22,19 @@ import { PersonaService } from '../../services/persona.service';
 import { Persona } from '../../interfaces/persona';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete'
-import { catchError, debounceTime, distinctUntilChanged, map, Observable, of, startWith } from 'rxjs';
+import {
+  MatAutocompleteModule,
+  MatAutocompleteSelectedEvent,
+} from '@angular/material/autocomplete';
+import {
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  map,
+  Observable,
+  of,
+  startWith,
+} from 'rxjs';
 
 @Component({
   selector: 'component-persona',
@@ -24,85 +48,89 @@ import { catchError, debounceTime, distinctUntilChanged, map, Observable, of, st
     ReactiveFormsModule,
     MatButtonModule,
     MatTooltipModule,
-    AsyncPipe
+    AsyncPipe,
   ],
   templateUrl: './persona.component.html',
-  styleUrl: './persona.component.css'
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './persona.component.css',
 })
-export class PersonaComponent implements OnInit{
-
+export class PersonaComponent implements OnInit {
   private fb = inject(FormBuilder);
 
-  dniExist : string = '';
-  nombreExist : string = '';
+  dniExist: string = '';
+  nombreExist: string = '';
 
-  personaEmit : Persona = { id : 0, dni : '', nombre : ''}
-  idNext !: number;
+  personaEmit: Persona = { id: 0, dni: '', nombre: '' };
+  idNext!: number;
 
   //Variables para Autocomplete
   dniEscrito = false;
   filteredOptions: Observable<Persona[]> | undefined;
-  options !: Persona[];
+  options!: Persona[];
 
-  public personaForm : FormGroup = this.fb.group({
+  public personaForm: FormGroup = this.fb.group({
     id: [''],
     dni: ['', [Validators.required, Validators.minLength(6)]],
-    nombre: ['', Validators.required]
-  })
+    nombre: ['', Validators.required],
+  });
 
   @Output()
-  personaData = new EventEmitter<{id : number, dni : string, nombre : string }>(); //Output
+  personaData = new EventEmitter<{ id: number; dni: string; nombre: string }>(); //Output
 
-  constructor(
-    private personaService : PersonaService,
-  ){}
+  constructor(private personaService: PersonaService) {}
 
   //Para Autocomplete:
   private _filter(name: string): Persona[] {
     const filterValue = name.toLowerCase();
-    return this.options.filter(option => option.nombre.toLowerCase().includes(filterValue));
+    return this.options.filter((option) =>
+      option.nombre.toLowerCase().includes(filterValue),
+    );
   }
 
-  getPersonas(): void{
+  getPersonas(): void {
     this.personaService.getPersonas().subscribe({
-      next : (personas) => {
+      next: (personas) => {
         this.options = personas;
-        this.filteredOptions = this.personaForm.get('nombre')!.valueChanges.pipe(
-          startWith(''),
-          map(value =>{
-            const name = typeof value === 'string' ? value: ''; //Lee lo que escribimos en el form nombre
-            return name ? this._filter(name as string): this.options.slice(); //Filtra y busca las opciones con el nombre
-          })
-        )
+        this.filteredOptions = this.personaForm
+          .get('nombre')!
+          .valueChanges.pipe(
+            startWith(''),
+            map((value) => {
+              const name = typeof value === 'string' ? value : ''; //Lee lo que escribimos en el form nombre
+              return name ? this._filter(name as string) : this.options.slice(); //Filtra y busca las opciones con el nombre
+            }),
+          );
       },
       error(err) {
-        console.log('Error al obtener el array de todas las personas: ', err)
+        console.log('Error al obtener el array de todas las personas: ', err);
       },
-    })
+    });
   }
 
   optionSelected(event: MatAutocompleteSelectedEvent) {
     const personaSeleccionada = event.option.value;
     if (personaSeleccionada) {
-    this.personaEmit = { ...personaSeleccionada };
+      this.personaEmit = { ...personaSeleccionada };
 
-    this.personaForm.patchValue({
+      this.personaForm.patchValue({
         id: personaSeleccionada.id,
         nombre: personaSeleccionada.nombre,
-        dni: personaSeleccionada.dni
-    });
+        dni: personaSeleccionada.dni,
+      });
 
-    this.options = this.options.filter(pers => pers.nombre !== personaSeleccionada.nombre);
-    this.emitPersonaData();
+      this.options = this.options.filter(
+        (pers) => pers.nombre !== personaSeleccionada.nombre,
+      );
+      this.emitPersonaData();
     }
   }
 
-   buscarPersona(nombre?: string, dni?: string) {
+  buscarPersona(nombre?: string, dni?: string) {
     // Si no hay ni nombre ni dni, vaciamos el formulario
     if (!nombre && !dni) {
       this.personaForm.patchValue({
         id: '',
-        nombre: ''
+        nombre: '',
       });
       this.personaEmit.id = 0;
       this.personaEmit.nombre = '';
@@ -136,8 +164,11 @@ export class PersonaComponent implements OnInit{
                   }
                 },
                 error(err) {
-                  console.log('Error al obtener la persona por DNI en buscarPersona', err);
-                }
+                  console.log(
+                    'Error al obtener la persona por DNI en buscarPersona',
+                    err,
+                  );
+                },
               });
             } else {
               // Si no hay DNI, asignamos como nueva
@@ -146,8 +177,11 @@ export class PersonaComponent implements OnInit{
           }
         },
         error(err) {
-          console.log('Error al obtener la persona por nombre en buscarPersona', err);
-        }
+          console.log(
+            'Error al obtener la persona por nombre en buscarPersona',
+            err,
+          );
+        },
       });
     } else if (dni) {
       // Si no hay nombre, buscamos por DNI
@@ -162,8 +196,11 @@ export class PersonaComponent implements OnInit{
           }
         },
         error(err) {
-          console.log('Error al obtener la persona por DNI en buscarPersona', err);
-        }
+          console.log(
+            'Error al obtener la persona por DNI en buscarPersona',
+            err,
+          );
+        },
       });
     }
   }
@@ -175,15 +212,15 @@ export class PersonaComponent implements OnInit{
       this.personaEmit = {
         id: id,
         nombre: nombre ?? persona.nombre,
-        dni: dni ?? persona.dni
+        dni: dni ?? persona.dni,
       };
 
       this.personaForm.patchValue({
-        id: id
+        id: id,
       });
 
-    // Para deshabilitar el campo correspondiente (dni o nombre) si el otro ya tiene valor
-    //No entra en ninguno si la persona no tiene dni o no tiene nombre (para poder escribir en el que este vacío)
+      // Para deshabilitar el campo correspondiente (dni o nombre) si el otro ya tiene valor
+      //No entra en ninguno si la persona no tiene dni o no tiene nombre (para poder escribir en el que este vacío)
 
       // Si la persona tiene DNI y nombre, pero lo escrito en el formulario no concuerda
       if (persona.dni && persona.nombre) {
@@ -209,13 +246,13 @@ export class PersonaComponent implements OnInit{
       this.personaEmit = {
         id: 0, // Nuevo registro
         nombre: nombre ?? '',
-        dni: dni ?? ''
+        dni: dni ?? '',
       };
 
       this.personaForm.patchValue({
         id: 0,
         nombre: nombre ?? '',
-        dni: dni ?? ''
+        dni: dni ?? '',
       });
 
       // Habilitamos los campos para nuevos registros
@@ -228,82 +265,80 @@ export class PersonaComponent implements OnInit{
 
   //Emitir al Padre (funcion)
   emitPersonaData() {
-    this.personaForm.updateValueAndValidity() //Recarga el formulario en personaForm
-     if(this.personaForm.valid){
-     const { id, dni, nombre } = this.personaEmit;
-     this.personaData.emit({ id , dni, nombre });
-     console.log('Persona Válido')
-     }else{
-      this.personaData.emit( undefined );
+    this.personaForm.updateValueAndValidity(); //Recarga el formulario en personaForm
+    if (this.personaForm.valid) {
+      const { id, dni, nombre } = this.personaEmit;
+      this.personaData.emit({ id, dni, nombre });
+      console.log('Persona Válido');
+    } else {
+      this.personaData.emit(undefined);
       //console.log('Persona Invalido: ',this.personaEmit, '| Errores dni: ', this.personaForm.get('dni')?.errors, '| Errores nombre: ', this.personaForm.get('nombre')?.errors)
-     }
+    }
   }
 
-
   ngOnInit(): void {
+    this.getPersonas(); //Para Autocomplete
 
-    this.getPersonas() //Para Autocomplete
+    this.personaForm
+      .get('nombre')
+      ?.valueChanges.pipe(
+        debounceTime(500), // Espera 500ms después de dejar de escribir
+        distinctUntilChanged(), // Solo ejecuta si el valor cambia
+        catchError((error) => {
+          console.log('Error al detectar cambios en el nombre', error);
+          return of();
+        }),
+      )
+      .subscribe({
+        next: (nombre) => {
+          this.buscarPersona(nombre, this.personaForm.get('dni')?.value);
 
-    this.personaForm.get('nombre')?.valueChanges.pipe(
-      debounceTime(500), // Espera 500ms después de dejar de escribir
-      distinctUntilChanged(), // Solo ejecuta si el valor cambia
-      catchError(error => {
-        console.log('Error al detectar cambios en el nombre', error);
-        return of();
-      })
-    ).subscribe({
-      next: (nombre) => {
+          if (!nombre) {
+            this.dniExist = '';
+          }
+        },
+        error(err) {
+          console.log('Error al obtener nombre en ngOnInit', err);
+        },
+      });
 
-        this.buscarPersona(nombre, this.personaForm.get('dni')?.value);
+    this.personaForm
+      .get('dni')
+      ?.valueChanges.pipe(
+        debounceTime(500),
+        distinctUntilChanged(),
+        catchError((error) => {
+          console.log('Error al detectar cambios en el DNI', error);
+          return of();
+        }),
+      )
+      .subscribe({
+        next: (dni) => {
+          this.buscarPersona(this.personaForm.get('nombre')?.value, dni);
 
-        if (!nombre) {
-          this.dniExist = '';
-        }
-      },
-      error(err) {
-        console.log('Error al obtener nombre en ngOnInit', err);
-      }
-    });
+          this.dniEscrito = true;
 
-    this.personaForm.get('dni')?.valueChanges.pipe(
-      debounceTime(500),
-      distinctUntilChanged(),
-      catchError(error => {
-        console.log('Error al detectar cambios en el DNI', error);
-        return of();
-      })
-    ).subscribe({
-      next: (dni) => {
-        this.buscarPersona(this.personaForm.get('nombre')?.value, dni);
-
-        this.dniEscrito = true;
-
-        if (!dni) {
-          this.nombreExist = '';
-          this.dniEscrito = false;
-        }
-      },
-      error(err) {
-        console.log('Error al obtener DNI en ngOnInit', err);
-      }
-    });
+          if (!dni) {
+            this.nombreExist = '';
+            this.dniEscrito = false;
+          }
+        },
+        error(err) {
+          console.log('Error al obtener DNI en ngOnInit', err);
+        },
+      });
 
     this.personaService.getLastId().subscribe({
       next: (lastId) => {
-      this.idNext = lastId + 1 //Obtenemos el ultimo id (para asignarselo en caso de crear una Persona)
+        this.idNext = lastId + 1; //Obtenemos el ultimo id (para asignarselo en caso de crear una Persona)
       },
       error(err) {
-        console.log('Error al obtener el last Id en ngOnInit', err)
-      }
-    })
-
-
-
+        console.log('Error al obtener el last Id en ngOnInit', err);
+      },
+    });
   }
 
-  resetForm(){
+  resetForm() {
     this.personaForm.reset();
   }
-
-
 }

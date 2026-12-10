@@ -1,167 +1,218 @@
 <h2 class="m2">Registro de Consumo de Combustible</h2>
-<div class="grid" >
-    <mat-card>
-          <mat-card-content class="primary">
-            <form [formGroup]="fuelForm" (ngSubmit)="onSubmit()">
-              <div style="display: flex;">
-              <!--  FormPersona -->
-              <component-persona (personaData)="onPersonaDataChange($event)" style="margin-right: 30px;"/>
-              <!-- Fecha -->
-              <components-fecha (fechaData)="onFechaDataChange($event)"/>
-              </div>
-              <!--  FormVehiculo -->
-              <component-vehiculo (vehiculoData)="onVehiculoDataChange($event)"/>
-              <!--  Cantidad Combustible --> <!--  Div Para Todo en una Línea -->
-              <div style="display: flex;">
-              <mat-form-field style="flex-basis: auto; align-items: center;">
-                <mat-label >Combustible (L)</mat-label>
-                <input
-                matInput
-                type="number"
-                class="gasolina"
-                formControlName = "cantidad"
-                placeholder="0.00"
-                >
-                <mat-error *ngIf="fuelForm.get('cantidad')?.hasError('required') && fuelForm.get('cantidad')?.touched">
-                  Cantidad obligatoria
-                </mat-error>
-              </mat-form-field>
+<div class="grid">
+  <mat-card>
+    <mat-card-content class="primary">
+      <form [formGroup]="fuelForm" (ngSubmit)="onSubmit()">
+        <div style="display: flex">
+          <!--  FormPersona -->
+          <component-persona
+            (personaData)="onPersonaDataChange($event)"
+            style="margin-right: 30px"
+          />
+          <!-- Fecha -->
+          <components-fecha (fechaData)="onFechaDataChange($event)" />
+        </div>
+        <!--  FormVehiculo -->
+        <component-vehiculo (vehiculoData)="onVehiculoDataChange($event)" />
+        <!--  Cantidad Combustible -->
+        <!--  Div Para Todo en una Línea -->
+        <div style="display: flex">
+          <mat-form-field style="flex-basis: auto; align-items: center">
+            <mat-label>Combustible (L)</mat-label>
+            <input
+              matInput
+              type="number"
+              class="gasolina"
+              formControlName="cantidad"
+              placeholder="0.00"
+            />
+            @if (
+              fuelForm.get("cantidad")?.hasError("required") &&
+              fuelForm.get("cantidad")?.touched
+            ) {
+              <mat-error> Cantidad obligatoria </mat-error>
+            }
+          </mat-form-field>
 
-              <!-- Numero Ticket -->
-              <mat-form-field style="margin-left: 30px;">
-                <mat-label >Núm. Ticket</mat-label>
-                <input
-                matInput
-                type="number"
-                class="gasolina"
-                formControlName = "numTicket"
-                placeholder="000000"
-                >
-                <mat-error *ngIf="fuelForm.get('numTicket')?.hasError('required') && fuelForm.get('numTicket')?.touched">
-                  Número de ticket obligatorio
-                </mat-error>
-              </mat-form-field>
+          <!-- Numero Ticket -->
+          <mat-form-field style="margin-left: 30px">
+            <mat-label>Núm. Ticket</mat-label>
+            <input
+              matInput
+              type="number"
+              class="gasolina"
+              formControlName="numTicket"
+              placeholder="000000"
+            />
+            @if (
+              fuelForm.get("numTicket")?.hasError("required") &&
+              fuelForm.get("numTicket")?.touched
+            ) {
+              <mat-error> Número de ticket obligatorio </mat-error>
+            }
+          </mat-form-field>
 
-              <!-- Tanque -->
-              <mat-form-field style="margin-left: 30px;">
-                <mat-label >Tanque</mat-label>
-                <mat-select formControlName="tanque" >
-                  <mat-select-trigger> <!-- Para que no aparezca warning escrito -->
-                    {{ fuelForm.get('tanque')?.value === 1 ? 'Tanque 1' : fuelForm.get('tanque')?.value === 2 ? 'Tanque 2' : '' }}
-                  </mat-select-trigger>
-                  <mat-option [value]="1" >
-                    <div style="display: flex;">
-                    Tanque 1
-                    <div *ngIf="tanque1Aviso" style="margin-left: 5px;">
-                      <mat-icon style="color: orange;" matTooltip="Aviso: Tanque bajo mínimos">warning</mat-icon>
+          <!-- Tanque -->
+          <mat-form-field style="margin-left: 30px">
+            <mat-label>Tanque</mat-label>
+            <mat-select formControlName="tanque">
+              <mat-select-trigger>
+                <!-- Para que no aparezca warning escrito -->
+                {{
+                  fuelForm.get("tanque")?.value === 1
+                    ? "Tanque 1"
+                    : fuelForm.get("tanque")?.value === 2
+                      ? "Tanque 2"
+                      : ""
+                }}
+              </mat-select-trigger>
+              <mat-option [value]="1">
+                <div style="display: flex">
+                  Tanque 1
+                  @if (tanque1Aviso) {
+                    <div style="margin-left: 5px">
+                      <mat-icon
+                        style="color: orange"
+                        matTooltip="Aviso: Tanque bajo mínimos"
+                        >warning</mat-icon
+                      >
                     </div>
-                  </div>
-                  </mat-option>
-                  <mat-option [value]="2">
-                    <div style="display: flex;">
-                      Tanque 2
-                      <div *ngIf="tanque2Aviso" style="margin-left: 5px;">
-                        <mat-icon style="color: orange;" matTooltip="Aviso: Tanque bajo mínimos">warning</mat-icon>
-                      </div>
+                  }
+                </div>
+              </mat-option>
+              <mat-option [value]="2">
+                <div style="display: flex">
+                  Tanque 2
+                  @if (tanque2Aviso) {
+                    <div style="margin-left: 5px">
+                      <mat-icon
+                        style="color: orange"
+                        matTooltip="Aviso: Tanque bajo mínimos"
+                        >warning</mat-icon
+                      >
                     </div>
-                  </mat-option>
-                </mat-select>
-                <mat-error *ngIf="fuelForm.get('tanque')?.hasError('required') && fuelForm.get('tanque')?.touched">
-                  Elige un tanque
-                </mat-error>
-              </mat-form-field>
+                  }
+                </div>
+              </mat-option>
+            </mat-select>
+            @if (
+              fuelForm.get("tanque")?.hasError("required") &&
+              fuelForm.get("tanque")?.touched
+            ) {
+              <mat-error> Elige un tanque </mat-error>
+            }
+          </mat-form-field>
 
-              <!--  Botón Guardar-->
-              <div class="flex justify-content-between"  style="margin-left: 30px ; margin-bottom: 22px">
-                <button
-                  mat-flat-button
-                  class="boton-guardar"
-                  type="submit"
-                >
-                  <mat-icon>save</mat-icon>
-                  Guardar
-                </button>
-              </div>
-              <!--Boton al tanque-->
-              <div class="flex justify-content-between"  style="margin-left: 30px ; margin-bottom: 22px">
-                <button
-                  mat-flat-button
-                  class="boton-tank"
-                  type="button"
-                  (click)="verTanque()"
-                >
-                <mat-icon>oil_barrel</mat-icon>
-                Tanque
-                </button>
-              </div>
-            <!-- Aviso Tanque Vacío -->
-            <div *ngIf="tanque1Vacio">
-              <button type="button" class="faq-button" style="margin-left: 15px;">
+          <!--  Botón Guardar-->
+          <div
+            class="flex justify-content-between"
+            style="margin-left: 30px; margin-bottom: 22px"
+          >
+            <button mat-flat-button class="boton-guardar" type="submit">
+              <mat-icon>save</mat-icon>
+              Guardar
+            </button>
+          </div>
+          <!--Boton al tanque-->
+          <div
+            class="flex justify-content-between"
+            style="margin-left: 30px; margin-bottom: 22px"
+          >
+            <button
+              mat-flat-button
+              class="boton-tank"
+              type="button"
+              (click)="verTanque()"
+            >
+              <mat-icon>oil_barrel</mat-icon>
+              Tanque
+            </button>
+          </div>
+          <!-- Aviso Tanque Vacío -->
+          @if (tanque1Vacio) {
+            <div>
+              <button
+                type="button"
+                class="faq-button"
+                style="margin-left: 15px"
+              >
                 <mat-icon>priority_high</mat-icon>
                 <span class="tooltip">Tanque1 Vacío</span>
               </button>
             </div>
-            <div *ngIf="tanque2Vacio">
-              <button type="button" class="faq-button" style="margin-left: 15px;">
+          }
+          @if (tanque2Vacio) {
+            <div>
+              <button
+                type="button"
+                class="faq-button"
+                style="margin-left: 15px"
+              >
                 <mat-icon>priority_high</mat-icon>
                 <span class="tooltip">Tanque2 Vacío</span>
               </button>
             </div>
-            </div> <!--  Fin Div de Todo en Una Línea -->
-            </form>
-          </mat-card-content>
-     </mat-card>
-     <br>
+          }
+        </div>
+        <!--  Fin Div de Todo en Una Línea -->
+      </form>
+    </mat-card-content>
+  </mat-card>
+  <br />
 </div>
 
-<div style="display: flex;"> <!-- Div una sola linea -->
+<div style="display: flex">
+  <!-- Div una sola linea -->
   <!--  TotalFuel -->
   <div class="contenedor-total-fuel">
     <div class="recuadro-icono-total">
       <mat-icon>local_gas_station</mat-icon>
       <span>Consumo Total:</span>
     </div>
-    <div class="recuadro-valor-total">
-      {{ totalFuel }} (L)
-    </div>
+    <div class="recuadro-valor-total">{{ totalFuel }} (L)</div>
   </div>
   <!--Boton al tanque-->
-  <div   style="margin-left: 30px ;">
+  <div style="margin-left: 30px">
     <button
       mat-flat-button
       class="boton-cont"
       type="button"
       (click)="verContador()"
     >
-    <mat-icon>data_thresholding</mat-icon>
-    Contador
+      <mat-icon>data_thresholding</mat-icon>
+      Contador
     </button>
-    </div>
-    <!-- Selector ID Contador -->
-    <mat-form-field style="margin-left: 30px;">
-      <mat-label>ID Contador</mat-label>
-      <mat-select [(ngModel)]="selectedContadorId" (selectionChange)="loadTabla()">
-        <mat-option [value]="0">Actual</mat-option>
-        <mat-option *ngFor="let contadorId of contadorIds" [value]="contadorId">
+  </div>
+  <!-- Selector ID Contador -->
+  <mat-form-field style="margin-left: 30px">
+    <mat-label>ID Contador</mat-label>
+    <mat-select
+      [(ngModel)]="selectedContadorId"
+      (selectionChange)="loadTabla()"
+    >
+      <mat-option [value]="0">Actual</mat-option>
+      @for (contadorId of contadorIds; track contadorId) {
+        <mat-option [value]="contadorId">
           {{ contadorId }}
         </mat-option>
-      </mat-select>
-    </mat-form-field>
-    <!--Mostrar Consumo Real-->
-    <div class="contenedor-total-fuel" style="margin-left: 30px;" *ngIf="mostrarContReal">
+      }
+    </mat-select>
+  </mat-form-field>
+  <!--Mostrar Consumo Real-->
+  @if (mostrarContReal) {
+    <div class="contenedor-total-fuel" style="margin-left: 30px">
       <div class="recuadro-icono-total">
         <mat-icon>local_gas_station</mat-icon>
         <span>Consumo Real:</span>
       </div>
-      <div class="recuadro-valor-total">
-        {{ totalReal }} (L)
-      </div>
+      <div class="recuadro-valor-total">{{ totalReal }} (L)</div>
     </div>
-</div> <!-- Fin Div una sola linea-->
-<br>
+  }
+</div>
+<!-- Fin Div una sola linea-->
+<br />
 <!-- Tabla -->
-<div class="tabla" style="margin-left: -50px;"> <!-- Margen left para que entre bien en la pagina -->
-  <components-table class="accent"
-                    [data]="fuelData"
-                    [columnas]="columnas"/>
+<div class="tabla" style="margin-left: -50px">
+  <!-- Margen left para que entre bien en la pagina -->
+  <components-table class="accent" [data]="fuelData" [columnas]="columnas" />
 </div>
