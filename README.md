@@ -1,6 +1,6 @@
 # FuelApp - Fleet Fuel Management System
 
-Frontend Single Page Application (SPA) built with Angular 19 for fuel consumption tracking and fleet management.
+Frontend Single Page Application (SPA) built with Angular 22 for fuel consumption tracking and fleet management.
 
 Developed by **Pablo Jesús Galera Martínez** (Frontend Developer Intern).
 

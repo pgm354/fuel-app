@@ -1,59 +1,70 @@
-import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, Input, OnChanges, OnInit, SimpleChanges, ViewChild} from '@angular/core';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table'
+import {
+  AfterViewInit,
+  Component,
+  Input,
+  OnChanges,
+  OnInit,
+  SimpleChanges,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { TipoVehiculoPipe } from '../../pipes/tipoVehiculo.pipe';
-import { MatSort, MatSortable, MatSortModule, Sort } from '@angular/material/sort';
+import {
+  MatSort,
+  MatSortable,
+  MatSortModule,
+  Sort,
+} from '@angular/material/sort';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
-import * as XLSX from 'xlsx';
+import writeXlsxFile, { type Cell, type Row } from 'write-excel-file/browser';
 import { ColumnaNombrePipe } from '../../pipes/columna-nombre.pipe';
 
 @Component({
   selector: 'components-table',
   imports: [
     MatTableModule,
-    CommonModule,
     TipoVehiculoPipe,
     MatSortModule,
     MatInputModule,
     MatIconModule,
     MatSelectModule,
-    ColumnaNombrePipe
+    ColumnaNombrePipe,
   ],
   templateUrl: './table.component.html',
-  styleUrl: './table.component.css'
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './table.component.css',
 })
-export class TableComponent implements OnInit, AfterViewInit, OnChanges{
-
+export class TableComponent implements OnInit, AfterViewInit, OnChanges {
   @Input() data!: any[];
   @Input() columnas!: string[];
 
   dataSource!: MatTableDataSource<any>;
   @ViewChild(MatSort) sort!: MatSort;
 
-  filtros : {[key: string]: string} = {}
+  filtros: { [key: string]: string } = {};
 
-  constructor(){}
+  constructor() {}
 
   filtrosVisibles = false;
 
   toggleFiltros() {
     this.filtrosVisibles = !this.filtrosVisibles;
-    if(!this.filtrosVisibles){
+    if (!this.filtrosVisibles) {
       this.filtros = {};
       this.dataSource.filter = '';
     }
   }
 
-  limpiarFiltros(){
+  limpiarFiltros() {
     this.filtros = {};
     this.dataSource.filter = '';
   }
 
   ngOnInit(): void {
-     if(this.data)
-     this.dataSource = new MatTableDataSource(this.data);
+    if (this.data) this.dataSource = new MatTableDataSource(this.data);
   }
 
   ngAfterViewInit(): void {
@@ -76,29 +87,44 @@ export class TableComponent implements OnInit, AfterViewInit, OnChanges{
     }
   }
 
-  applyFilter(columna : string, event : Event){
-    const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
+  applyFilter(columna: string, event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value
+      .trim()
+      .toLowerCase();
     this.filtros[columna] = filterValue; // Guarda el filtro en la columna específica
     this.dataSource.filter = JSON.stringify(this.filtros); //Convierte el json en string (previamente realiza el customFilterPredicate)
   }
 
-  customFilterPredicate(){
+  customFilterPredicate() {
     return (data: any, filter: string): boolean => {
       const filters = JSON.parse(filter); //Pasa de string a JSON el array de los filtros
-      return Object.keys(filters).every(columna => { //columnas en las que buscamos (iteración por cada columna escrita)
+      return Object.keys(filters).every((columna) => {
+        //columnas en las que buscamos (iteración por cada columna escrita)
         const searchValue = filters[columna].toLowerCase(); //valor escrito con el que buscamos en esa columna
         return data[columna]?.toString().toLowerCase().includes(searchValue); //devuelve los valores con dicho searchValue
       });
     };
   }
 
-  downloadExcel(): void {
-    const worksheet = XLSX.utils.json_to_sheet(this.dataSource.data); // Convierte los datos a hoja de Excel
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Datos"); // Agrega la hoja al libro de Excel
+  async downloadExcel(): Promise<void> {
+    const datos = this.dataSource.data;
+    // Cabecera: todas las claves que aparecen en los datos, en orden de aparición
+    const columnas = [...new Set(datos.flatMap((fila) => Object.keys(fila ?? {})))];
+
+    const aCelda = (valor: unknown): Cell => {
+      if (valor === null || valor === undefined) return null;
+      if (['string', 'number', 'boolean'].includes(typeof valor) || valor instanceof Date) {
+        return valor as Cell;
+      }
+      return JSON.stringify(valor);
+    };
+
+    const filas: Row[] = [
+      columnas,
+      ...datos.map((fila) => columnas.map((columna) => aCelda(fila?.[columna]))),
+    ];
 
     // Generar y descargar archivo
-    XLSX.writeFile(workbook, "Tabla.xlsx");
+    await writeXlsxFile(filas, { sheet: 'Datos' }).toFile('Tabla.xlsx');
   }
-
 }
